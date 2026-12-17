@@ -1,0 +1,4 @@
+kepala|kepala123|1|Addin Fathan (Kepala Gudang)
+staf|staf123|2|Kevin Mariola (Staf Gudang)
+karyawan|karyawan123|3|Salsabila Ramadina (Karyawan)
+supplier|supplier123|4|Supplier Eksternal

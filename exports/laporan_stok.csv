@@ -1,0 +1,4 @@
+Kode,Nama Barang,Kategori,Satuan,Stok,Stok Minimum,Status
+BRG001,"Kertas HVS A4 80gr","ATK",Rim,20,10,Aman
+BRG002,"Tinta Printer Hitam","Elektronik",Botol,15,5,Aman
+BRG003,"Kardus Packing Sedang","Logistik",Pcs,100,20,Aman

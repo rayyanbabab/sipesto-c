@@ -1,0 +1,3 @@
+BRG001|Kertas HVS A4 80gr|ATK|Rim|20|10
+BRG002|Tinta Printer Hitam|Elektronik|Botol|15|5
+BRG003|Kardus Packing Sedang|Logistik|Pcs|100|20
