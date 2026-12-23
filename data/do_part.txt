@@ -1,0 +1,2 @@
+DO-0001|BRG003|Kardus Packing Sedang|10|Rusak|OKE|Selesai Daur Ulang|21-12-2026|staf
+DO-0002|BRG003|Kardus Packing Sedang|5|Cacat Produksi|OKE|Selesai Daur Ulang|21-12-2026|staf

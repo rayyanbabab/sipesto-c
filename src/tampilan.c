@@ -66,7 +66,7 @@ void tampilkanSidebarDashboard(const char *menu[], int totalMenu, int menuAktif)
     /* Hitung ringkasan data gudang */
     int stokMenipis = 0;
     for (int i = 0; i < jumlahBarang; i++) {
-        if (daftarBarang[i].stok < daftarBarang[i].stok_minimum) stokMenipis++;
+        if (daftarBarang[i].stok <= daftarBarang[i].stok_minimum) stokMenipis++;
     }
     int opnamePending = 0;
     for (int i = 0; i < jumlahOpname; i++) {
@@ -74,20 +74,29 @@ void tampilkanSidebarDashboard(const char *menu[], int totalMenu, int menuAktif)
     }
     int mintaPending = 0;
     for (int i = 0; i < jumlahPermintaan; i++) {
-        if (strcmp(daftarPermintaan[i].status, "Pending") == 0) mintaPending++;
+        if (strcmp(daftarPermintaan[i].status, "Menunggu Staf") == 0 ||
+            strcmp(daftarPermintaan[i].status, "Pending") == 0 ||
+            strcmp(daftarPermintaan[i].status, "Disetujui") == 0) mintaPending++;
     }
     int pengadaanAktif = 0;
     for (int i = 0; i < jumlahPengadaan; i++) {
         if (strcmp(daftarPengadaan[i].status, "Selesai") != 0 &&
             strcmp(daftarPengadaan[i].status, "Ditolak") != 0) pengadaanAktif++;
     }
+    int doPartAktif = 0;
+    for (int i = 0; i < jumlahDoPart; i++) {
+        if (strcmp(daftarDoPart[i].status, "Siap Daur Ulang") == 0) doPartAktif++;
+    }
 
     /* 1. Top Bar Berwarna */
+    char tglHariIni[16];
+    tanggalSekarang(tglHariIni, sizeof(tglHariIni));
     printf("%s  SIPESTO-C  %s %s Sistem Pengelolaan Stok Gudang%s",
            W_BIRU_BG W_TEBAL, W_RESET, W_CYAN W_TEBAL, W_RESET);
-    printf("   |   User: %s%s%s (%s%s%s)\n\n",
+    printf("   |   User: %s%s%s (%s%s%s)   |   %s%s%s\n\n",
            W_HIJAU W_TEBAL, userAktif.nama, W_RESET,
-           W_KUNING, namaPeran(userAktif.role), W_RESET);
+           W_KUNING, namaPeran(userAktif.role), W_RESET,
+           W_PUTIH, tglHariIni, W_RESET);
 
     /* 2. Garis Atas Kedua Kotak */
     printf("%s┌", W_CYAN); cetakGaris("─", lebarSidebar); printf("┐  ┌");
@@ -107,19 +116,19 @@ void tampilkanSidebarDashboard(const char *menu[], int totalMenu, int menuAktif)
         /* --- Kolom Kiri: Sidebar --- */
         if (baris < totalMenu) {
             if (baris == menuAktif) {
-                printf("%s│%s%s %-*.*s %s%s│  ",
+                printf("%s│%s%s %-*s %s%s│  ",
                        W_CYAN, W_RESET, W_BIRU_BG W_TEBAL,
-                       lebarSidebar - 2, lebarSidebar - 2, menu[baris],
+                       lebarSidebar - 2, menu[baris],
                        W_RESET, W_CYAN);
-            } else if (strncmp(menu[baris], "0.", 2) == 0) {
-                printf("%s│%s %s%-*.*s%s %s│  ",
+            } else if (menu[baris][0] == '0' && menu[baris][1] == '.') {
+                printf("%s│%s %s%-*s%s %s│  ",
                        W_CYAN, W_RESET, W_MERAH,
-                       lebarSidebar - 2, lebarSidebar - 2, menu[baris],
+                       lebarSidebar - 2, menu[baris],
                        W_RESET, W_CYAN);
             } else {
-                printf("%s│%s %-*.*s %s│  ",
+                printf("%s│%s %-*s %s│  ",
                        W_CYAN, W_RESET,
-                       lebarSidebar - 2, lebarSidebar - 2, menu[baris],
+                       lebarSidebar - 2, menu[baris],
                        W_CYAN);
             }
         } else {
@@ -129,71 +138,60 @@ void tampilkanSidebarDashboard(const char *menu[], int totalMenu, int menuAktif)
         /* --- Kolom Kanan: Dashboard Berwarna (Lebar Terjaga Rapi) --- */
         if (baris == 0) {
             char kpiPolos[128];
-            sprintf(kpiPolos, "Barang: %-3d | Menipis: %-3d | Opname: %-3d | Minta: %-3d | Pengadaan: %-3d",
-                    jumlahBarang, stokMenipis, opnamePending, mintaPending, pengadaanAktif);
+            sprintf(kpiPolos, "Barang:%-2d | Menipis:%-2d | Opname:%-2d | Minta:%-2d | Pengadaan:%-2d | DO:%-2d",
+                    jumlahBarang, stokMenipis, opnamePending, mintaPending, pengadaanAktif, doPartAktif);
             int sisa = isiKananLebar - (int)strlen(kpiPolos);
             if (sisa < 0) sisa = 0;
 
-            printf("%s│%s Barang: %s%-3d%s | Menipis: %s%-3d%s | Opname: %s%-3d%s | Minta: %s%-3d%s | Pengadaan: %s%-3d%s",
+            const char *warnaStok = W_HIJAU W_TEBAL;
+            if (stokMenipis > 0) warnaStok = W_MERAH W_TEBAL;
+
+            const char *warnaOpname = W_HIJAU;
+            if (opnamePending > 0) warnaOpname = W_KUNING W_TEBAL;
+
+            const char *warnaMinta = W_HIJAU;
+            if (mintaPending > 0) warnaMinta = W_KUNING W_TEBAL;
+
+            const char *warnaDo = W_HIJAU;
+            if (doPartAktif > 0) warnaDo = W_KUNING W_TEBAL;
+
+            printf("%s│%s Barang:%s%-2d%s | Menipis:%s%-2d%s | Opname:%s%-2d%s | Minta:%s%-2d%s | Pengadaan:%s%-2d%s | DO:%s%-2d%s",
                    W_CYAN, W_RESET,
                    W_PUTIH W_TEBAL, jumlahBarang, W_RESET,
-                   stokMenipis > 0 ? W_MERAH W_TEBAL : W_HIJAU W_TEBAL, stokMenipis, W_RESET,
-                   opnamePending > 0 ? W_KUNING W_TEBAL : W_HIJAU, opnamePending, W_RESET,
-                   mintaPending > 0 ? W_KUNING W_TEBAL : W_HIJAU, mintaPending, W_RESET,
-                   W_CYAN W_TEBAL, pengadaanAktif, W_RESET);
+                   warnaStok, stokMenipis, W_RESET,
+                   warnaOpname, opnamePending, W_RESET,
+                   warnaMinta, mintaPending, W_RESET,
+                   W_CYAN W_TEBAL, pengadaanAktif, W_RESET,
+                   warnaDo, doPartAktif, W_RESET);
             cetakGaris(" ", sisa);
             printf(" %s│%s\n", W_CYAN, W_RESET);
         } else if (baris == 1) {
             printf("%s├", W_CYAN); cetakGaris("─", lebarKanan); printf("┤%s\n", W_RESET);
         } else if (baris == 2) {
-            if (userAktif.role == ROLE_SUPPLIER) {
-                int wNama = isiKananLebar - 47;
-                printf("%s│%s %s%-8s %-*s %-6s %-8s %-21s%s %s│%s\n",
-                       W_CYAN, W_RESET, W_CYAN W_TEBAL,
-                       "ID", wNama, "Nama Barang", "Jml", "Sup", "Status",
-                       W_RESET, W_CYAN, W_RESET);
-            } else {
-                int wNama = isiKananLebar - 42;
-                printf("%s│%s %s%-8s %-*s %-11s %5s %5s %-8s%s %s│%s\n",
-                       W_CYAN, W_RESET, W_CYAN W_TEBAL,
-                       "Kode", wNama, "Nama Barang", "Kategori", "Stok", "Min", "Status",
-                       W_RESET, W_CYAN, W_RESET);
-            }
+            int wNama = isiKananLebar - 42;
+            printf("%s│%s %s%-8s %-*s %-11s %5s %5s %-8s%s %s│%s\n",
+                   W_CYAN, W_RESET, W_CYAN W_TEBAL,
+                   "Kode", wNama, "Nama Barang", "Kategori", "Stok", "Min", "Status",
+                   W_RESET, W_CYAN, W_RESET);
         } else if (baris == tinggiPanel - 1) {
-            printf("%s│%s %s%-*.*s%s %s│%s\n",
+            printf("%s│%s %s%-*s%s %s│%s\n",
                    W_CYAN, W_RESET, W_REDUP,
-                   isiKananLebar, isiKananLebar,
+                   isiKananLebar,
                    "Pilih nomor menu pada sidebar di kiri untuk membuka fitur.",
                    W_RESET, W_CYAN, W_RESET);
         } else {
             int idxData = baris - 3;
-            if (userAktif.role == ROLE_SUPPLIER) {
-                int wNama = isiKananLebar - 47;
-                if (idxData < jumlahPengadaan) {
-                    PengadaanBarang p = daftarPengadaan[idxData];
-                    printf("%s│%s %-8.8s %-*.*s %-6d %-8.8s ",
-                           W_CYAN, W_RESET, p.id, wNama, wNama, p.nama_barang,
-                           p.jumlah, p.kode_supplier);
-                    cetakStatusBerwarna(p.status, 21);
-                    printf(" %s│%s\n", W_CYAN, W_RESET);
-                } else {
-                    printf("%s│%s %-*s %s│%s\n", W_CYAN, W_RESET, isiKananLebar,
-                           (idxData == 0 && jumlahPengadaan == 0) ? "(Belum ada data pengadaan barang)" : "",
-                           W_CYAN, W_RESET);
-                }
+            int wNama = isiKananLebar - 42;
+            if (idxData < jumlahBarang) {
+                Barang b = daftarBarang[idxData];
+                const char *st = statusStokBarang(b);
+                printf("%s│%s %-8.8s %-*.*s %-11.11s %5d %5d ",
+                       W_CYAN, W_RESET, b.kode, wNama, wNama, b.nama, b.kategori,
+                       b.stok, b.stok_minimum);
+                cetakStatusBerwarna(st, 8);
+                printf(" %s│%s\n", W_CYAN, W_RESET);
             } else {
-                int wNama = isiKananLebar - 42;
-                if (idxData < jumlahBarang) {
-                    Barang b = daftarBarang[idxData];
-                    const char *st = (b.stok < b.stok_minimum) ? "MENIPIS!" : "Aman";
-                    printf("%s│%s %-8.8s %-*.*s %-11.11s %5d %5d ",
-                           W_CYAN, W_RESET, b.kode, wNama, wNama, b.nama, b.kategori,
-                           b.stok, b.stok_minimum);
-                    cetakStatusBerwarna(st, 8);
-                    printf(" %s│%s\n", W_CYAN, W_RESET);
-                } else {
-                    printf("%s│%s %-*s %s│%s\n", W_CYAN, W_RESET, isiKananLebar, "", W_CYAN, W_RESET);
-                }
+                printf("%s│%s %-*s %s│%s\n", W_CYAN, W_RESET, isiKananLebar, "", W_CYAN, W_RESET);
             }
         }
     }

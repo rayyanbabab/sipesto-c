@@ -1,1 +1,2 @@
 OPN-0001|BRG001|50|20|-30|RUSAK|Disetujui|staf|011207|OKE
+OPN-0002|BRG003|90|90|0|Tidak ada selisih|Disetujui|staf|09082007|Otomatis (tanpa selisih)

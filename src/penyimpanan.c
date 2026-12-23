@@ -26,11 +26,17 @@ int jumlahPermintaan = 0;
 PengadaanBarang daftarPengadaan[MAX_DATA];
 int jumlahPengadaan = 0;
 
+DoPart daftarDoPart[MAX_DATA];
+int jumlahDoPart = 0;
+
+Kategori daftarKategori[MAX_DATA];
+int jumlahKategori = 0;
+
 User userAktif;
 
 /* Mengisi akun bawaan jika file pengguna.txt belum ada */
 static void buatDataAwalUser(void) {
-    jumlahUser = 4;
+    jumlahUser = 2;
 
     strcpy(daftarUser[0].username, "kepala");
     strcpy(daftarUser[0].password, "kepala123");
@@ -41,16 +47,6 @@ static void buatDataAwalUser(void) {
     strcpy(daftarUser[1].password, "staf123");
     daftarUser[1].role = ROLE_STAF;
     strcpy(daftarUser[1].nama, "Kevin Mariola (Staf Gudang)");
-
-    strcpy(daftarUser[2].username, "karyawan");
-    strcpy(daftarUser[2].password, "karyawan123");
-    daftarUser[2].role = ROLE_KARYAWAN;
-    strcpy(daftarUser[2].nama, "Salsabila Ramadina (Karyawan)");
-
-    strcpy(daftarUser[3].username, "supplier");
-    strcpy(daftarUser[3].password, "supplier123");
-    daftarUser[3].role = ROLE_SUPPLIER;
-    strcpy(daftarUser[3].nama, "Supplier Eksternal");
 
     simpanUser();
 }
@@ -98,6 +94,22 @@ static void buatDataAwalSupplier(void) {
     strcpy(daftarSupplier[1].alamat, "Jl. Ahmad Yani No. 45, Bekasi");
 
     simpanSupplier();
+}
+
+/* Mengisi kategori contoh jika file kategori.txt belum ada */
+static void buatDataAwalKategori(void) {
+    jumlahKategori = 3;
+
+    strcpy(daftarKategori[0].kode, "KAT01");
+    strcpy(daftarKategori[0].nama, "ATK");
+
+    strcpy(daftarKategori[1].kode, "KAT02");
+    strcpy(daftarKategori[1].nama, "Elektronik");
+
+    strcpy(daftarKategori[2].kode, "KAT03");
+    strcpy(daftarKategori[2].nama, "Logistik");
+
+    simpanKategori();
 }
 
 /* --- FUNGSI MEMUAT SEMUA FILE SAAT PROGRAM DIBUKA --- */
@@ -237,20 +249,61 @@ void muatSemuaData(void) {
     fp = fopen("data/pengadaan_barang.txt", "r");
     if (fp != NULL) {
         jumlahPengadaan = 0;
-        while (jumlahPengadaan < MAX_DATA &&
-               fscanf(fp, " %19[^|]|%31[^|]|%23[^|]|%15[^|]|%63[^|]|%d|%127[^|]|%31[^|]|%15[^|]|%15[^|]|%31[^\n]",
-                      daftarPengadaan[jumlahPengadaan].id,
-                      daftarPengadaan[jumlahPengadaan].pemohon,
-                      daftarPengadaan[jumlahPengadaan].role_pemohon,
-                      daftarPengadaan[jumlahPengadaan].kode_barang,
-                      daftarPengadaan[jumlahPengadaan].nama_barang,
-                      &daftarPengadaan[jumlahPengadaan].jumlah,
-                      daftarPengadaan[jumlahPengadaan].keterangan,
-                      daftarPengadaan[jumlahPengadaan].status,
-                      daftarPengadaan[jumlahPengadaan].tanggal,
-                      daftarPengadaan[jumlahPengadaan].kode_supplier,
-                      daftarPengadaan[jumlahPengadaan].no_surat_jalan) == 11) {
-            jumlahPengadaan++;
+        char baris[512];
+        while (jumlahPengadaan < MAX_DATA && fgets(baris, sizeof(baris), fp) != NULL) {
+            strcpy(daftarPengadaan[jumlahPengadaan].catatan_kepala, "-");
+            int terbaca = sscanf(baris,
+                                 " %19[^|]|%31[^|]|%23[^|]|%15[^|]|%63[^|]|%d|%127[^|]|%31[^|]|%15[^|]|%15[^|]|%31[^|\n]|%127[^\n]",
+                                 daftarPengadaan[jumlahPengadaan].id,
+                                 daftarPengadaan[jumlahPengadaan].pemohon,
+                                 daftarPengadaan[jumlahPengadaan].role_pemohon,
+                                 daftarPengadaan[jumlahPengadaan].kode_barang,
+                                 daftarPengadaan[jumlahPengadaan].nama_barang,
+                                 &daftarPengadaan[jumlahPengadaan].jumlah,
+                                 daftarPengadaan[jumlahPengadaan].keterangan,
+                                 daftarPengadaan[jumlahPengadaan].status,
+                                 daftarPengadaan[jumlahPengadaan].tanggal,
+                                 daftarPengadaan[jumlahPengadaan].kode_supplier,
+                                 daftarPengadaan[jumlahPengadaan].no_surat_jalan,
+                                 daftarPengadaan[jumlahPengadaan].catatan_kepala);
+            if (terbaca >= 11) {
+                jumlahPengadaan++;
+            }
+        }
+        fclose(fp);
+    }
+
+    /* 9. Muat DO Part (Barang Daur Ulang) */
+    fp = fopen("data/do_part.txt", "r");
+    if (fp != NULL) {
+        jumlahDoPart = 0;
+        while (jumlahDoPart < MAX_DATA &&
+               fscanf(fp, " %19[^|]|%15[^|]|%63[^|]|%d|%31[^|]|%127[^|]|%23[^|]|%15[^|]|%31[^\n]",
+                      daftarDoPart[jumlahDoPart].id,
+                      daftarDoPart[jumlahDoPart].kode_barang,
+                      daftarDoPart[jumlahDoPart].nama_barang,
+                      &daftarDoPart[jumlahDoPart].jumlah,
+                      daftarDoPart[jumlahDoPart].kondisi,
+                      daftarDoPart[jumlahDoPart].keterangan,
+                      daftarDoPart[jumlahDoPart].status,
+                      daftarDoPart[jumlahDoPart].tanggal,
+                      daftarDoPart[jumlahDoPart].petugas) == 9) {
+            jumlahDoPart++;
+        }
+        fclose(fp);
+    }
+
+    /* 10. Muat Kategori Barang */
+    fp = fopen("data/kategori.txt", "r");
+    if (fp == NULL) {
+        buatDataAwalKategori();
+    } else {
+        jumlahKategori = 0;
+        while (jumlahKategori < MAX_DATA &&
+               fscanf(fp, " %15[^|]|%31[^\n]",
+                      daftarKategori[jumlahKategori].kode,
+                      daftarKategori[jumlahKategori].nama) == 2) {
+            jumlahKategori++;
         }
         fclose(fp);
     }
@@ -347,13 +400,36 @@ void simpanPengadaan(void) {
     FILE *fp = fopen("data/pengadaan_barang.txt", "w");
     if (fp == NULL) return;
     for (int i = 0; i < jumlahPengadaan; i++) {
-        fprintf(fp, "%s|%s|%s|%s|%s|%d|%s|%s|%s|%s|%s\n",
+        fprintf(fp, "%s|%s|%s|%s|%s|%d|%s|%s|%s|%s|%s|%s\n",
                 daftarPengadaan[i].id, daftarPengadaan[i].pemohon,
                 daftarPengadaan[i].role_pemohon, daftarPengadaan[i].kode_barang,
                 daftarPengadaan[i].nama_barang, daftarPengadaan[i].jumlah,
                 daftarPengadaan[i].keterangan, daftarPengadaan[i].status,
                 daftarPengadaan[i].tanggal, daftarPengadaan[i].kode_supplier,
-                daftarPengadaan[i].no_surat_jalan);
+                daftarPengadaan[i].no_surat_jalan, daftarPengadaan[i].catatan_kepala);
+    }
+    fclose(fp);
+}
+
+void simpanDoPart(void) {
+    FILE *fp = fopen("data/do_part.txt", "w");
+    if (fp == NULL) return;
+    for (int i = 0; i < jumlahDoPart; i++) {
+        fprintf(fp, "%s|%s|%s|%d|%s|%s|%s|%s|%s\n",
+                daftarDoPart[i].id, daftarDoPart[i].kode_barang,
+                daftarDoPart[i].nama_barang, daftarDoPart[i].jumlah,
+                daftarDoPart[i].kondisi, daftarDoPart[i].keterangan,
+                daftarDoPart[i].status, daftarDoPart[i].tanggal,
+                daftarDoPart[i].petugas);
+    }
+    fclose(fp);
+}
+
+void simpanKategori(void) {
+    FILE *fp = fopen("data/kategori.txt", "w");
+    if (fp == NULL) return;
+    for (int i = 0; i < jumlahKategori; i++) {
+        fprintf(fp, "%s|%s\n", daftarKategori[i].kode, daftarKategori[i].nama);
     }
     fclose(fp);
 }
@@ -372,6 +448,15 @@ int cariIndexBarang(const char *kode) {
 int cariIndexSupplier(const char *kode) {
     for (int i = 0; i < jumlahSupplier; i++) {
         if (samaTeks(daftarSupplier[i].kode, kode)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int cariIndexKategori(const char *kode) {
+    for (int i = 0; i < jumlahKategori; i++) {
+        if (samaTeks(daftarKategori[i].kode, kode)) {
             return i;
         }
     }

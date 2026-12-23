@@ -1,0 +1,2 @@
+PRC-0001|kepala|Kepala Gudang|baru|LINGGIS 24 METER|10|BUAT JADI STOK BAU DI GUDANG|Menunggu Kepala|01-09-2009|-|-|-
+PRC-0002|staf|Staf Gudang|BARU|baut|3|yang bagus|Dikirim ke Supplier|17-12-2026|SUP01|-|Disetujui

@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <time.h>
 
 #define MAX_DATA 200
 
@@ -20,11 +21,9 @@
 #define W_KUNING  "\033[93m"
 #define W_PUTIH   "\033[97m"
 
-/* Kode Peran Pengguna */
+/* Kode Peran Pengguna (2 Hak Akses: Kepala Gudang & Staf Gudang) */
 #define ROLE_KEPALA   1
 #define ROLE_STAF     2
-#define ROLE_KARYAWAN 3
-#define ROLE_SUPPLIER 4
 
 /* --- STRUKTUR DATA --- */
 
@@ -34,6 +33,11 @@ typedef struct {
     int role;
     char nama[64];
 } User;
+
+typedef struct {
+    char kode[16];
+    char nama[32];
+} Kategori;
 
 typedef struct {
     char kode[16];
@@ -105,7 +109,20 @@ typedef struct {
     char tanggal[16];
     char kode_supplier[16];
     char no_surat_jalan[32];
+    char catatan_kepala[128];
 } PengadaanBarang;
+
+typedef struct {
+    char id[20];
+    char kode_barang[16];
+    char nama_barang[64];
+    int jumlah;
+    char kondisi[32];
+    char keterangan[128];
+    char status[24];
+    char tanggal[16];
+    char petugas[32];
+} DoPart;
 
 /* --- VARIABEL GLOBAL (MENYIMPAN DATA SELAMA PROGRAM BERJALAN) --- */
 extern User daftarUser[MAX_DATA];
@@ -132,6 +149,12 @@ extern int jumlahPermintaan;
 extern PengadaanBarang daftarPengadaan[MAX_DATA];
 extern int jumlahPengadaan;
 
+extern DoPart daftarDoPart[MAX_DATA];
+extern int jumlahDoPart;
+
+extern Kategori daftarKategori[MAX_DATA];
+extern int jumlahKategori;
+
 extern User userAktif;
 
 /* --- FUNGSI BANTU (bantuan.c) --- */
@@ -144,6 +167,8 @@ void pesanError(const char *teks);
 void pesanInfo(const char *teks);
 void cetakStatusBerwarna(const char *status, int lebar);
 const char *namaPeran(int role);
+void tanggalSekarang(char *hasil, int ukuran);
+const char *statusStokBarang(Barang b);
 int samaTeks(const char *a, const char *b);
 int mengandungTeks(const char *teks, const char *cari);
 
@@ -157,8 +182,11 @@ void simpanKeluar(void);
 void simpanOpname(void);
 void simpanPermintaan(void);
 void simpanPengadaan(void);
+void simpanDoPart(void);
+void simpanKategori(void);
 int cariIndexBarang(const char *kode);
 int cariIndexSupplier(const char *kode);
+int cariIndexKategori(const char *kode);
 
 /* --- LOGIN (login.c) --- */
 int prosesLogin(void);
@@ -173,6 +201,8 @@ void tampilkanTabelBarang(void);
 void tampilkanTabelSupplier(void);
 void menuMasterBarang(void);
 void menuMasterSupplier(void);
+void menuMasterKategori(void);
+void menuMasterAkun(void);
 void menuLaporanStok(void);
 void menuEksporLaporan(void);
 
@@ -182,11 +212,10 @@ void menuBarangKeluar(void);
 void menuOpnameInput(void);
 void menuOpnamePersetujuan(void);
 void menuRiwayatAktivitas(void);
+void menuDoPart(void);
 
 /* --- PERMINTAAN & PENGADAAN (permintaan.c) --- */
-void menuPermintaanKaryawan(void);
-void menuPersetujuanPermintaan(void);
+void menuPermintaanBarang(void);
 void menuPengadaanBarang(void);
-void menuPengadaanSupplier(void);
 
 #endif

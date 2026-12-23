@@ -52,8 +52,8 @@ void jeda(void) {
 /* Menampilkan kotak judul halaman berwarna cyan yang rapi */
 void judulMenu(const char *judul) {
     printf("\n  %s┌────────────────────────────────────────────────────────────────────────┐%s\n", W_CYAN, W_RESET);
-    printf("  %s│%s %s%-70s%s %s│%s\n", W_CYAN, W_RESET, W_TEBAL W_KUNING, judul, W_RESET, W_CYAN, W_RESET);
-    printf("  %s└────────────────────────────────────────────────────────────────────────┘%s\n", W_CYAN, W_RESET);
+    printf("  %s  │%s %s%-70s%s %s│%s\n", W_CYAN, W_RESET, W_TEBAL W_KUNING, judul, W_RESET, W_CYAN, W_RESET);
+    printf("  %s  └────────────────────────────────────────────────────────────────────────┘%s\n", W_CYAN, W_RESET);
 }
 
 /* Menampilkan pesan sukses berwarna hijau */
@@ -75,23 +75,52 @@ void pesanInfo(const char *teks) {
 void cetakStatusBerwarna(const char *status, int lebar) {
     const char *warna = W_KUNING;
     if (strcmp(status, "Aman") == 0 || strcmp(status, "Disetujui") == 0 ||
-        strcmp(status, "Selesai") == 0 || strcmp(status, "Diproses") == 0) {
+        strcmp(status, "Selesai") == 0 || strcmp(status, "Diproses") == 0 ||
+        strcmp(status, "Selesai Daur Ulang") == 0) {
         warna = W_HIJAU W_TEBAL;
-    } else if (strcmp(status, "MENIPIS!") == 0 || strcmp(status, "Ditolak") == 0) {
+    } else if (strcmp(status, "MENIPIS!") == 0) {
+        warna = W_KUNING W_TEBAL;
+    } else if (strcmp(status, "HABIS!") == 0 || strcmp(status, "Ditolak") == 0) {
         warna = W_MERAH W_TEBAL;
     } else if (strcmp(status, "Dikirim ke Supplier") == 0 || strcmp(status, "Dikirim oleh Supplier") == 0) {
         warna = W_CYAN W_TEBAL;
     }
-    printf("%s%-*.*s%s", warna, lebar, lebar, status, W_RESET);
+
+    printf("%s", warna);
+    int panjang = (int)strlen(status);
+    for (int i = 0; i < lebar; i++) {
+        if (i < panjang) {
+            printf("%c", status[i]);
+        } else {
+            printf(" ");
+        }
+    }
+    printf("%s", W_RESET);
 }
 
 /* Mengubah kode role angka menjadi nama peran */
 const char *namaPeran(int role) {
-    if (role == ROLE_KEPALA)   return "Kepala Gudang";
-    if (role == ROLE_STAF)     return "Staf Gudang";
-    if (role == ROLE_KARYAWAN) return "Karyawan";
-    if (role == ROLE_SUPPLIER) return "Supplier";
+    if (role == ROLE_KEPALA) return "Kepala Gudang";
+    if (role == ROLE_STAF)   return "Staf Gudang";
     return "Tidak Diketahui";
+}
+
+/* Mengisi string dengan tanggal hari ini secara real-time (DD-MM-YYYY) */
+void tanggalSekarang(char *hasil, int ukuran) {
+    time_t sekarang = time(NULL);
+    struct tm *t = localtime(&sekarang);
+    if (t != NULL) {
+        strftime(hasil, ukuran, "%d-%m-%Y", t);
+    } else {
+        strcpy(hasil, "01-01-2026");
+    }
+}
+
+/* Menentukan status stok barang: 0 = HABIS!, <= minimum = MENIPIS!, lainnya Aman */
+const char *statusStokBarang(Barang b) {
+    if (b.stok == 0) return "HABIS!";
+    if (b.stok <= b.stok_minimum) return "MENIPIS!";
+    return "Aman";
 }
 
 /* Membandingkan dua teks tanpa membedakan huruf besar/kecil */
